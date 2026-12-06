@@ -1,8 +1,22 @@
 # OSNet-x0.25 INT8 (TFLite / LiteRT)
 
-Pre-converted **TensorFlow Lite (LiteRT)** `INT8`-quantized version of **OSNet-x0.25** (Omni-Scale Network) for fast, on-device person feature extraction and tracking on mobile and edge devices.
+Pre-converted **TensorFlow Lite (LiteRT)** `INT8`-quantized version of **OSNet-x0.25** (Omni-Scale Network) only about **451** kilobytes in size. it's a tiny and compact AI model designed to run locally on phones (Android/iOS) or weak edge devices, and its function is to identify and track people in video.
 
 Converted from the official [Torchreid (`deep-person-reid`)](https://github.com/KaiyangZhou/deep-person-reid) **ImageNet-pretrained** PyTorch weights (567 tensors, with `128 → 512` FC projection layer) so developers can use it directly in Android, iOS, or embedded pipelines without going through the PyTorch → ONNX → TensorFlow → TFLite conversion chain.
+
+
+
+## What is it used for in practice?
+
+The model does not identify the person by name and is not a facial recognition engine. Instead, it is used as a *visual fingerprint generator* (Feature Extractor) for object tracking (such as in security systems, crowd counting, or drones):
+
+The model outputs a list of numbers (feature vector) that describes the person's general appearance - clothing colors, patterns, bag, body type, etc.
+
+If the person disappears behind a pillar and returns, or moves from camera A to camera B, the system compares the lists of numbers and realizes that it is the same person (and saves the same ID number for him).
+
+The original is in a completely different format. The researchers who developed OSNet (in the torchreid library) distributed the official model in PyTorch format (.pth) and with full precision (fp32), not in TFLite or **INT8**.
+
+What you see here is a manual conversion (custom pipeline). To get to such a file, I took the original model and passed it through a chain of conversions, from PyTorch to **ONNX**, from there to TensorFlow, and finally conversion and compression (Quantization) to TFLite using calibration images (Calibration dataset) so that the accuracy is not affected.
 
 ---
 
